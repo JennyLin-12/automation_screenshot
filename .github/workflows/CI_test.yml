@@ -14,7 +14,7 @@ run-name: CI-Test
 jobs:
 
   export-env:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: ScreenshotAutomation
     outputs:
       slack-channel-id: ${{ steps.set-vars.outputs.channel_id }}

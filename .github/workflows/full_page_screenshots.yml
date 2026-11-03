@@ -11,7 +11,7 @@ run-name: Full page screenshots
 jobs:
   screenshots:
     environment: ScreenshotAutomation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
@@ -88,7 +88,7 @@ jobs:
           local_folder: ./full_page_screenshot
 
   export-env:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: ScreenshotAutomation
     outputs:
       slack-channel-id: ${{ steps.set-vars.outputs.channel_id }}
