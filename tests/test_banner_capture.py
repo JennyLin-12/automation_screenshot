@@ -59,6 +59,23 @@ class CaptureTests(unittest.IsolatedAsyncioTestCase):
             await capture_banners(FakePage([a], [a]), single, poll_seconds=0, timeout_seconds=1)
             self.assertEqual(len(list(single.glob('*.png'))), 1)
 
+    async def test_captures_more_than_fifty_unique_banners(self):
+        items = [item(asset_id=str(index + 101), position=str(index + 1), index=index)
+                 for index in range(51)]
+        sequence = [items[0]] + [record for record in items for _ in range(4)]
+        expected_ids = [record['asset_id'] for record in items]
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            await capture_banners(FakePage(items, sequence), tmp, poll_seconds=0,
+                                  timeout_seconds=5)
+            output = Path(tmp)
+            manifest = json.loads((output / 'manifest.json').read_text())
+            self.assertTrue(manifest['complete'])
+            self.assertEqual([entry['asset_id'] for entry in manifest['banners']], expected_ids)
+            self.assertEqual(
+                {path.name: path.read_bytes() for path in output.glob('*.png')},
+                {entry['filename']: entry['asset_id'].encode() for entry in manifest['banners']},
+            )
+
     async def test_switch_during_screenshot_discards_mismatched_image(self):
         a, b = item(), item('102', brand='Klook', position='2', index=1)
         page = FakePage([a, b], [a] * 4, switch_on_shot=[b] * 5 + [a] * 5)

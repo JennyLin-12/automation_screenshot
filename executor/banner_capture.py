@@ -7,7 +7,6 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 HERO_SELECTOR = '[data-ui-element-name="hero banner"]'
-MAX_SLIDES = 50
 SNAPSHOT_JS = r"""
 () => {
   const first = document.querySelector('[data-ui-element-name="hero banner"]');
@@ -121,8 +120,6 @@ async def capture_banners(page, output_dir, *, y_offset=0, timeout_seconds=180,
                       else '無可用名稱，僅使用素材 ID 命名')
             print(f"[WARN] Banner asset_id={item['asset_id']} position={item['position']} "
                   f"缺少 data-merchant-name；{detail}")
-    if len(expected) > MAX_SLIDES:
-        raise RuntimeError(f'Banner 數量超過安全上限 {MAX_SLIDES}')
     captured = set()
 
     async def collect():
